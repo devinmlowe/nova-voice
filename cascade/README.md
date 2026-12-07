@@ -36,5 +36,24 @@ protocol/orchestration layer (somora_realtimevoice) is containerizable.
 3. `python -m realtimevoice --host 127.0.0.1 --port 10312` with
    `REALTIMEVOICE_AUTH_TOKEN` from `.env.local`.
 
+## Backchannel fillers (issue #7)
+
+A cascade cannot speak while it listens, so `cascade/backchannel_proxy.py`
+sits in front of somora as a transparent Realtime WS proxy (default
+`:10313` → `:10312`). It relays everything unchanged, watches the appended
+mic audio, and in a mid-turn pause (after ~2 s of talking, before the 420 ms
+end-of-turn) sends the client a pre-rendered "mm-hmm". somora never sees it.
+Timing lives in `cascade/backchannel.py`.
+
+1. With the Kokoro server up: `python -m cascade.render_fillers --voice af_heart`
+2. `python -m cascade.backchannel_proxy`, and point clients at `:10313`.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `NOVA_BACKCHANNEL_UPSTREAM` | `ws://127.0.0.1:10312/v1/realtime` | somora endpoint |
+| `NOVA_BACKCHANNEL_PORT` | `10313` | proxy listen port (loopback) |
+| `NOVA_BACKCHANNEL_DIR` | `cascade/fillers` | 24 kHz mono WAV clips; none = plain relay |
+| `NOVA_BACKCHANNEL_EVENT` | `event` | `event` sends `nova.backchannel`; `delta` sends `response.output_audio.delta` (`response_id: "backchannel"`) |
+
 Measured numbers: see `docs/wiki/Cascade-Local-Voice.md` and
 `docs/wiki/Latency-Benchmark.md`.
