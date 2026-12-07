@@ -123,5 +123,11 @@ jobs:
           else NEXT="v$(echo "$LAST_TAG" | sed 's/^v//' | awk -F. -v b=$BASE -v p=$PART '{ if (p=="major") {print ($1+1)".0.0"} else if (p=="minor") {print $1"."($2+1)".0"} else {print $1"."$2"."($3+b)} }')"; fi
           NOTES="$(git log --pretty='- %s (%h)' "$RANGE")"
           git tag "$NEXT"
+          # Checkout keeps persist-credentials: false, so authenticate only this
+          # push, the same way actions/checkout does. The token is never printed.
+          B64="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$B64"
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $B64"
           git push origin "$NEXT"
+          git config --local --unset-all http.https://github.com/.extraheader
           gh release create "$NEXT" --title "$NEXT" --notes "$NOTES" --repo "$GITHUB_REPOSITORY"
