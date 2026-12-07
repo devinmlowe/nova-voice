@@ -43,7 +43,7 @@ jobs:
       - name: Fast tests
         run: |
           set +e
-          python -m pytest -m "not slow" -q
+          python -m pytest -m "not slow" -q --ignore=perf
           rc=$?
           # Exit 5 = no tests collected. The repo is a scaffold until the
           # protocol layer lands; report it instead of failing every PR.
