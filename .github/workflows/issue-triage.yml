@@ -1,0 +1,48 @@
+name: Issue triage
+
+# A model gives each new issue a first read: labels, a one-line summary, what
+# is missing, a possible duplicate. See .github/scripts/issue-triage.mjs.
+#
+# `issues` workflows always run from the default branch, and nothing here
+# checks out or runs anything the reporter wrote.
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to triage again
+        required: true
+        type: number
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  triage:
+    name: triage
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/scripts/issue-triage.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TRIAGE_MODEL: ${{ vars.TRIAGE_MODEL }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          TRIAGE_REASONING: ${{ vars.TRIAGE_REASONING }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}

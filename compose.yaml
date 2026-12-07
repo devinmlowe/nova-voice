@@ -1,0 +1,23 @@
+# Protocol-layer container. Runs on Apple's native container runtime
+# (`container` CLI, macOS 26) or Docker Desktop.
+#
+# IMPORTANT: model processes (Parakeet STT, Kokoro/MLX TTS, Moshi S2S) must
+# stay bare-metal macOS host processes — Linux-VM containers cannot touch
+# Metal. See docs/wiki/Containerization-and-Runtime.md.
+services:
+  protocol:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: nova-voice-protocol:local
+    ports:
+      - "8765:8765"
+      - "8766:8766"
+    environment:
+      NOVA_HOST: 0.0.0.0
+      # Host-side Metal endpoints (running as launchd LaunchAgents on the Mac):
+      GATEWAY_URL: ${GATEWAY_URL:-http://host.docker.internal:8642/v1}
+      GATEWAY_TOKEN: ${GATEWAY_TOKEN:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
