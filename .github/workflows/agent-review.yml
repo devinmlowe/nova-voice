@@ -40,4 +40,4 @@ jobs:
           # Optional repository variables; the script has defaults.
           REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
           REPO: ${{ github.repository }}
-          PULL_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
