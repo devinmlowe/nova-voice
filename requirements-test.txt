@@ -1,0 +1,7 @@
+# Fast-lane test deps (cloud CI). Model runtimes (kokoro-onnx, MLX) are not
+# needed: tests use fakes, and real-model tests are marked slow.
+fastapi
+httpx
+numpy
+pydantic
+websockets
