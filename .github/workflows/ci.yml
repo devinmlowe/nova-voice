@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [production]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -27,22 +27,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: pip
       - name: Lint
         run: |
           python -m pip install ruff
           ruff check . --exit-zero
-      # Fast guard only; the slow/model-loading integration tests need
-      # Apple Silicon + Metal and cannot run in CI. Local: `pytest -q`.
+      # Fast guard only; slow/model-loading tests need Apple Silicon + Metal
+      # and run on the Mac (`pytest -m slow`), never in CI.
+      - name: Install test dependencies
+        run: |
+          python -m pip install pytest pytest-asyncio pytest-timeout
+          for f in requirements.txt requirements-test.txt; do
+            if [ -f "$f" ]; then python -m pip install -r "$f"; fi
+          done
+          if [ -f pyproject.toml ]; then python -m pip install -e .; fi
       - name: Fast tests
         run: |
-          # Fast suite needs the real MLX stack present (tests exercise mlx
-          # paths with models loaded lazily). MLX ships Linux CPU wheels;
-          # Metal-critical inference itself stays on bare-metal macOS.
-          python -m pip install "aiohttp>=3.10,<3.12" python-dotenv numpy soundfile scipy \
-            pytest pytest-asyncio pytest-timeout aioresponses \
-            mlx mlx[cpu] mlx-audio parakeet-mlx
+          set +e
           python -m pytest -m "not slow" -q
+          rc=$?
+          # Exit 5 = no tests collected. The repo is a scaffold until the
+          # protocol layer lands; report it instead of failing every PR.
+          if [ "$rc" = 5 ]; then
+            echo "::notice::No tests collected yet; fast-test job passes vacuously."
+            exit 0
+          fi
+          exit "$rc"
 
   container:
     name: container
@@ -55,9 +64,21 @@ jobs:
       # The portable protocol/orchestration layer builds and runs anywhere.
       # Metal-critical model processes (Parakeet/Kokoro/Moshi) stay bare-metal
       # macOS LaunchAgents — see docs/wiki/Containerization-and-Runtime.
+      # Build only once the protocol-layer sources the Containerfile copies
+      # exist in this repo (it CMDs main.py). Until then, say so and pass.
+      - name: Check protocol-layer sources
+        id: src
+        run: |
+          if [ -f main.py ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No protocol-layer sources (main.py) yet; container build skipped."
+          fi
       - name: Build protocol-layer image
+        if: steps.src.outputs.present == 'true'
         run: docker build -f Containerfile -t nova-voice-protocol:ci .
       - name: Smoke (image boots, health responds)
+        if: steps.src.outputs.present == 'true'
         run: |
           docker run -d --rm --name nova-proto -p 8766:8766 nova-voice-protocol:ci || true
           sleep 3
@@ -66,7 +87,7 @@ jobs:
   release:
     name: release
     needs: [test, container]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:

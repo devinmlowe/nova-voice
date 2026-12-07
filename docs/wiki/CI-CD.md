@@ -6,13 +6,13 @@ Mirrors the devinmlowe/dustin-simulator pattern, adapted to a Python/MLX repo.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `ci.yml` | PR + push to production | **test** (ruff lint + `pytest -m "not slow"`) · **container** (builds `Containerfile`, smoke-boots) · **release** on production (Conventional-Commits versioning → GitHub Release) |
+| `ci.yml` | PR + push to main | **test** (ruff lint + `pytest -m "not slow"`) · **container** (builds `Containerfile`, smoke-boots) · **release** on main (Conventional-Commits versioning → GitHub Release) |
 | `pr-title.yml` | PRs | Title must be a Conventional Commit (`feat:`/`fix:`/`feat!:`…) — the squash-merge title drives the release |
 | `agent-review.yml` | PRs (`pull_request_target`) | Model reads the diff from main's copy of the script; posts a verdict. Needs `OPENROUTER_API_KEY` secret |
 | `issue-triage.yml` | issues opened/reopened | Model gives each new issue labels, summary, duplicate check. Needs `OPENROUTER_API_KEY` |
-| `wiki-sync.yml` | push to production touching `docs/wiki/` | Exact-mirrors `docs/wiki/` → the GitHub wiki. Needs `WIKI_PAT` secret (Contents: read/write, this repo only) |
+| `wiki-sync.yml` | push to main touching `docs/wiki/` | Exact-mirrors `docs/wiki/` → the GitHub wiki. Needs `WIKI_PAT` secret (Contents: read/write, this repo only) |
 
-## Intended required checks (ruleset on production)
+## Intended required checks (ruleset on main)
 
 `test`, `container`, `pr-title`, `agent-review` — same shape as dustin-simulator's `main` ruleset (deletion + non-fast-forward blocked, PR-only merges).
 

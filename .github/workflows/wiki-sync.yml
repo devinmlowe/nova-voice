@@ -1,7 +1,7 @@
 name: Wiki sync
 
 # Mirrors docs/wiki/ in this repository onto the GitHub wiki
-# (devinmlowe/nova-voice.wiki.git). Runs when a merge to production touches
+# (devinmlowe/nova-voice.wiki.git). Runs when a merge to main touches
 # docs/wiki/ or the publishing machinery, or by hand from the Actions tab.
 # The wiki is a separate git repository, so the default GITHUB_TOKEN cannot
 # push to it; a fine-grained PAT with Contents: Read and write on this
@@ -11,7 +11,7 @@ name: Wiki sync
 # published flat (.github/scripts/wiki-publish.mjs).
 on:
   push:
-    branches: [production]
+    branches: [main]
     paths:
       - 'docs/wiki/**'
       - '.github/workflows/wiki-sync.yml'
