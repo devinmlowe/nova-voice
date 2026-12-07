@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "_comment": "somora_realtimevoice settings for the local cascade. Endpoints use localhost placeholders — copy to the instance data dir and substitute real values from .env.local (LAN IPs, never committed).",
+  "_comment": "somora_realtimevoice settings for the local cascade. hermes-local-live: set base_url to the Mac dashboard address and api_key to the per-profile Local Live key (POST /local-live/key), both from .env.local. Endpoints use localhost placeholders — copy to the instance data dir and substitute real values from .env.local (LAN IPs, never committed).",
   "profiles": {
     "stt": {
       "whisper-base-en": {
@@ -25,6 +25,17 @@
         "model": "foundation",
         "language_format": "code",
         "request_timeout_s": 30
+      },
+      "hermes-local-live": {
+        "id": "hermes-local-live",
+        "role": "llm",
+        "display_name": "Hermes via Conduit Local Live",
+        "adapter": "openai_http",
+        "base_url": "http://localhost:DASHBOARD_PORT/api/plugins/conduit_push/local-live/v1",
+        "api_key": "",
+        "model": "conduit",
+        "language_format": "code",
+        "request_timeout_s": 90
       }
     },
     "tts": {
@@ -54,6 +65,21 @@
       "spec": {
         "stt_profile": "whisper-base-en",
         "llm_profile": "afm-foundation",
+        "tts_profile": "kokoro-local",
+        "voice": { "kind": "native", "native_voice": "af_heart" },
+        "language": "en"
+      },
+      "enabled": true,
+      "created_at": 0.0,
+      "updated_at": 0.0,
+      "spec_saved_at": 0.0
+    },
+    "hermes": {
+      "id": "hermes",
+      "display_name": "Hermes: whisper + Hermes Local Live + Kokoro",
+      "spec": {
+        "stt_profile": "whisper-base-en",
+        "llm_profile": "hermes-local-live",
         "tts_profile": "kokoro-local",
         "voice": { "kind": "native", "native_voice": "af_heart" },
         "language": "en"
