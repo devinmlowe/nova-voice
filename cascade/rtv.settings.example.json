@@ -38,11 +38,12 @@
         "model": "kokoro",
         "language_format": "none",
         "voice": "af_heart",
-        "audio_format": "wav",
+        "audio_format": "pcm",
+        "pcm_sample_rate": 24000,
         "capabilities": {
           "voices": ["af_heart", "af_nicole", "am_adam", "am_michael"],
           "native_voice_labels": "honoured",
-          "streaming": "unsupported"
+          "streaming": "supported"
         }
       }
     }

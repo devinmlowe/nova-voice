@@ -16,7 +16,7 @@ protocol/orchestration layer (somora_realtimevoice) is containerizable.
 | whisper OpenAI-path proxy | 10311 | `cascade/whisper_proxy.py` (whisper.cpp serves `/inference`; somora expects `/v1/audio/transcriptions`) |
 | afm (Apple Foundation Models) | 9999 | existing `com.local.afm` LaunchAgent (binds loopback) |
 | afm forwarder to containers | 9990 | `cascade/afm_forwarder.py` (only needed when the protocol layer runs in a container) |
-| Kokoro TTS | 10302 | `cascade/kokoro_speech_server.py` (`/v1/audio/speech`, WAV 24 kHz PCM16) |
+| Kokoro TTS | 10302 | `cascade/kokoro_speech_server.py` (`/v1/audio/speech`; `pcm` streams 24 kHz PCM16 per sentence, `wav` is one-shot) |
 | somora_realtimevoice | 10312 | upstream `thenaxon/somora_realtimevoice` + `cascade/rtv.settings.example.json` |
 
 `.env.local` (gitignored) carries real endpoint values on this machine
@@ -35,6 +35,18 @@ protocol/orchestration layer (somora_realtimevoice) is containerizable.
    and afm stays up from its LaunchAgent.
 3. `python -m realtimevoice --host 127.0.0.1 --port 10312` with
    `REALTIMEVOICE_AUTH_TOKEN` from `.env.local`.
+
+### Kokoro time-to-first-audio knobs
+
+The Kokoro server warms the model before it accepts requests and keeps it
+warm while idle, and with `audio_format: "pcm"` (as in the example settings)
+it streams each sentence as soon as it is synthesized, splitting a long first
+sentence at its first clause pause. Environment variables:
+
+| Variable | Default | Effect |
+|---|---|---|
+| `NOVA_TTS_WARMUP` | `1` | `0` skips the startup load + warm synthesis |
+| `NOVA_TTS_KEEPALIVE_SECS` | `120` | idle seconds before a tiny keep-alive synthesis; `0` disables |
 
 Measured numbers: see `docs/wiki/Cascade-Local-Voice.md` and
 `docs/wiki/Latency-Benchmark.md`.
