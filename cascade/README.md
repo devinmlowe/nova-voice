@@ -29,7 +29,7 @@ protocol/orchestration layer (somora_realtimevoice) is containerizable.
    point `data/settings.json` at the three backends (see
    `cascade/rtv.settings.example.json`, substituting real endpoints from
    `.env.local`).
-2. Start the three host services (each is a bare `python` launch, intended to
+2. Start the three host services (or install them as LaunchAgents: `deploy/README.md`) (each is a bare `python` launch, intended to
    become launchd agents):
    `whisper_proxy.py` (10311), `kokoro_speech_server.py` (10302),
    and afm stays up from its LaunchAgent.
