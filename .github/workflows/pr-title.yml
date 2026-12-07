@@ -1,7 +1,7 @@
 name: PR title
 
 # Pull requests squash-merge, and the pull request's title becomes the commit
-# on production that the release job in ci.yml reads. So the title must be a
+# on main that the release job in ci.yml reads. So the title must be a
 # Conventional Commit: type(optional scope)!: description. fix -> patch,
 # feat -> minor, "!" -> major.
 on:

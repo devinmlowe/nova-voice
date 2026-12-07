@@ -4,7 +4,7 @@ name: Agent review
 # reads the pull request's diff and the job passes or fails on what it finds.
 #
 # pull_request_target, so this file, the script and the guidelines all come
-# from production: a pull request cannot rewrite its own reviewer. In exchange
+# from main: a pull request cannot rewrite its own reviewer. In exchange
 # the job holds a secret, so it must never check out or run anything from the
 # pull request. It reads the diff through the API, as text.
 on:

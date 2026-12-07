@@ -25,4 +25,4 @@ On Apple Silicon, **Docker Desktop runs containers inside a Linux VM and cannot 
 
 ## CI
 
-The `container` job in `.github/workflows/ci.yml` builds the image and smoke-boots it on every PR and push to production.
+The `container` job in `.github/workflows/ci.yml` builds the image and smoke-boots it on every PR and push to main.
