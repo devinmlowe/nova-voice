@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "_comment": "somora_realtimevoice settings for the local cascade. Endpoints use localhost placeholders — copy to the instance data dir and substitute real values from .env.local (LAN IPs, never committed).",
+  "profiles": {
+    "stt": {
+      "whisper-base-en": {
+        "id": "whisper-base-en",
+        "role": "stt",
+        "display_name": "whisper.cpp base.en (local)",
+        "adapter": "openai_http",
+        "base_url": "http://localhost:10311/v1",
+        "api_key": "",
+        "model": "whisper-1",
+        "language_format": "code"
+      }
+    },
+    "llm": {
+      "afm-foundation": {
+        "id": "afm-foundation",
+        "role": "llm",
+        "display_name": "Apple Foundation Models via afm",
+        "adapter": "openai_http",
+        "base_url": "http://localhost:9999/v1",
+        "api_key": "",
+        "model": "foundation",
+        "language_format": "code",
+        "request_timeout_s": 30
+      }
+    },
+    "tts": {
+      "kokoro-local": {
+        "id": "kokoro-local",
+        "role": "tts",
+        "display_name": "Kokoro 82M onnx (local)",
+        "adapter": "openai_http",
+        "base_url": "http://localhost:10302/v1",
+        "api_key": "",
+        "model": "kokoro",
+        "language_format": "none",
+        "voice": "af_heart",
+        "audio_format": "wav",
+        "capabilities": {
+          "voices": ["af_heart", "af_nicole", "am_adam", "am_michael"],
+          "native_voice_labels": "honoured",
+          "streaming": "unsupported"
+        }
+      }
+    }
+  },
+  "conversation_profiles": {
+    "cascade": {
+      "id": "cascade",
+      "display_name": "Local cascade: whisper + afm + Kokoro",
+      "spec": {
+        "stt_profile": "whisper-base-en",
+        "llm_profile": "afm-foundation",
+        "tts_profile": "kokoro-local",
+        "voice": { "kind": "native", "native_voice": "af_heart" },
+        "language": "en"
+      },
+      "enabled": true,
+      "created_at": 0.0,
+      "updated_at": 0.0,
+      "spec_saved_at": 0.0
+    }
+  },
+  "default_set": "cascade"
+}
