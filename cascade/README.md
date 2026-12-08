@@ -36,5 +36,23 @@ protocol/orchestration layer (somora_realtimevoice) is containerizable.
 3. `python -m realtimevoice --host 127.0.0.1 --port 10312` with
    `REALTIMEVOICE_AUTH_TOKEN` from `.env.local`.
 
+## Hermes Local Live as the LLM (issue #10)
+
+Hermes' Conduit plugin serves an OpenAI-compatible model at
+`<dashboard>/api/plugins/conduit_push/local-live/v1` (spec: issue #10). The
+`hermes` conversation profile in `rtv.settings.example.json` uses it through
+somora's `openai_http` adapter in place of afm:
+
+- `base_url`: the Mac dashboard address as the mini reaches it (LAN or
+  Tailscale) + that path. Real host goes in `.env.local` only.
+- `api_key`: the per-profile key from `POST /local-live/key` (valid on the
+  `/v1` routes only). Hermes keeps history and uses only the newest user
+  message; one live call per profile at a time.
+
+Check reachability from the mini before switching profiles:
+`NOVA_LOCAL_LIVE_URL=… NOVA_LOCAL_LIVE_KEY=… python -m cascade.local_live_check`
+(status, models, and one streamed reply with time-to-first-token; the key is
+never printed).
+
 Measured numbers: see `docs/wiki/Cascade-Local-Voice.md` and
 `docs/wiki/Latency-Benchmark.md`.
