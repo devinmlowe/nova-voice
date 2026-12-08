@@ -57,11 +57,12 @@ def test_happy_path_reports_models_and_streamed_reply():
     assert all(auth == "Bearer k1" for _, p, auth in seen if "/v1/" in p)
 
 
-def test_unavailable_status_is_reported_with_reason():
-    transport, _ = fake_hermes(available=False)
+def test_unavailable_status_is_reported_and_stops_before_any_turn():
+    transport, seen = fake_hermes(available=False)
     r = run(transport)
     assert not r.ok
     assert "no speech server" in r.problems[0]
+    assert [p for _, p, _ in seen] == ["/api/plugins/conduit_push/local-live/status"]
 
 
 def test_bad_key_is_reported_not_raised():
@@ -74,7 +75,7 @@ def test_bad_key_is_reported_not_raised():
 def test_report_never_prints_the_key():
     transport, _ = fake_hermes(key="secret-key-123")
     r = run(transport, key="secret-key-123")
-    assert "secret-key-123" not in llc.format_report(r, BASE)
+    assert "secret-key-123" not in llc.format_report(r)
 
 
 @pytest.mark.parametrize("missing", ["NOVA_LOCAL_LIVE_URL", "NOVA_LOCAL_LIVE_KEY"])

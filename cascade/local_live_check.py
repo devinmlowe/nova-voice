@@ -74,6 +74,7 @@ def check(client: httpx.Client, local_live_url: str, key: str,
     r.status_reason = str(status.get("reason") or "")
     if not r.available:
         r.problems.append(f"Local Live not available: {r.status_reason or 'no reason given'}")
+        return r  # no turn into Hermes history when it says it can't serve one
     if status.get("in_call"):
         r.problems.append("a live call is in progress; skipping the chat probe")
         return r
@@ -114,7 +115,9 @@ def check(client: httpx.Client, local_live_url: str, key: str,
     return r
 
 
-def format_report(r: Result, local_live_url: str) -> str:
+def format_report(r: Result) -> str:
+    # The probed host is deliberately not echoed: reports get pasted into
+    # issues and chat, and real hosts stay in .env.local.
     lines = [
         f"model base_url for somora: {model_base_url('<dashboard>/api/plugins/conduit_push/local-live')}",
         f"available: {r.available}" + (f" ({r.status_reason})" if r.status_reason else ""),
@@ -143,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         except httpx.HTTPError as exc:
             print(f"cannot reach Local Live: {type(exc).__name__}", file=sys.stderr)
             return 1
-    print(format_report(r, url))
+    print(format_report(r))
     return 0 if r.ok else 1
 
 
